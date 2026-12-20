@@ -745,6 +745,8 @@
     .field-group label { font-size: 0.84rem; color: var(--text-muted); font-weight: 700; }
 
     .field-group input[type="text"],
+    .field-group input[type="tel"],
+    .field-group input[type="email"],
     .field-group input[type="password"],
     .field-group input[type="number"],
     .field-group input[type="color"],
@@ -1017,6 +1019,346 @@
       background: rgba(255, 255, 255, 0.03); border: 1px dashed rgba(255, 255, 255, 0.14);
       border-radius: 10px; padding: 7px 12px;
     }
+
+    /* === Integrated Part 4 (Order Tracker w/ 3D Flip Stages & 100/100 Loader) + Part 8 (Technician Portal) === */
+    .tracker-search-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1.2fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+    @media (max-width: 820px) { .tracker-search-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .tracker-search-grid { grid-template-columns: 1fr; } }
+
+    .tracker-card-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-top: 3px solid var(--accent-red);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 14px;
+    }
+    .tracker-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    /* Circular Loading Indicator (0 / 100 -> 100 / 100) */
+    .tracker-loader-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .tracker-loader-ring-box {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+    .tracker-loader-svg {
+      width: 78px;
+      height: 78px;
+      transform: rotate(-90deg);
+    }
+    .tracker-loader-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.1);
+      stroke-width: 7;
+    }
+    .tracker-loader-fill {
+      fill: none;
+      stroke: var(--accent-red);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 201.06;
+      stroke-dashoffset: 160.85;
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+    .tracker-loader-ring-box.is-complete .tracker-loader-fill {
+      stroke: #10b981;
+      filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.7));
+    }
+    .tracker-loader-halo {
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px dashed var(--accent-red);
+      opacity: 0.55;
+      animation: orbitSpinCW 6s linear infinite;
+      pointer-events: none;
+    }
+    .tracker-loader-ring-box.is-complete .tracker-loader-halo {
+      border-style: solid;
+      border-color: rgba(16, 185, 129, 0.55);
+      animation: none;
+    }
+    .tracker-loader-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      line-height: 1.05;
+    }
+    .tracker-loader-num {
+      font-size: 0.88rem;
+      font-weight: 900;
+      color: var(--text-main);
+    }
+    .tracker-loader-denom {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* 5-Stage Interactive 3D Flip Cards */
+    .tracker-stages-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 960px) { .tracker-stages-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .tracker-stages-grid { grid-template-columns: 1fr; } }
+
+    .stage-flip-card {
+      perspective: 900px;
+      -webkit-perspective: 900px;
+      min-height: 140px;
+      cursor: pointer;
+      outline: none;
+    }
+    .stage-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 140px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage-flip-card.is-flipped .stage-flip-inner {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+    .stage-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 14px;
+      padding: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-muted);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      overflow: hidden;
+    }
+    .stage-face.stage-back {
+      transform: rotateY(180deg);
+      background: linear-gradient(160deg, #161822 0%, #090a0e 100%);
+      border-color: var(--accent-red);
+      color: var(--text-main);
+    }
+    .stage-flip-card.is-done .stage-face.stage-front {
+      border-color: var(--accent-red);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+    }
+    .stage-flip-card.is-current .stage-face.stage-front {
+      border: 2px solid #10b981;
+      background: rgba(16, 185, 129, 0.14);
+      color: #ecfdf5;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.28);
+    }
+    .stage-title-txt { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 800; }
+    .stage-short-txt { font-size: 0.74rem; line-height: 1.4; opacity: 0.92; }
+    .stage-tech-pill {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+    }
+    .stage-flip-card.is-current .stage-tech-pill {
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .stage-flip-hint {
+      font-size: 0.66rem;
+      opacity: 0.72;
+      font-weight: 700;
+    }
+
+    .tracker-details-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 760px) { .tracker-details-grid { grid-template-columns: 1fr; } }
+
+    .tracker-subcard {
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.84rem;
+    }
+    .tracker-subcard-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--accent-red);
+      letter-spacing: 0.04em;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .tracker-notice-pill {
+      padding: 8px 11px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(14, 165, 233, 0.1);
+      color: #bae6fd;
+    }
+    .tracker-notice-pill.is-sent {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+    .checklist-22-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 900px) { .checklist-22-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .checklist-22-grid { grid-template-columns: 1fr; } }
+
+    .checklist-22-item {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.025);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .checklist-22-item.is-passed {
+      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.1);
+      color: #a7f3d0;
+    }
+
+    /* Footer Login Button */
+    .admin-login-footer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: var(--accent-red);
+      border: 1px solid var(--accent-red);
+      color: var(--dl-text);
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px var(--accent-red-glow);
+    }
+    .admin-login-footer-btn:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent-red); }
+
+    /* Admin Tracking & Technician Portal Cards */
+    .admin-track-card, .tech-order-card {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--border-subtle);
+      border-inline-start: 3px solid var(--accent-red);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .admin-track-controls {
+      display: grid;
+      grid-template-columns: 1.2fr 1.1fr 0.75fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+    @media (max-width: 780px) { .admin-track-controls { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 480px) { .admin-track-controls { grid-template-columns: 1fr; } }
+
+    .tech-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 640px) { .tech-kpi-grid { grid-template-columns: 1fr; } }
+    .tech-kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tech-kpi-lbl { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+    .tech-kpi-val { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 900; color: var(--text-main); }
+
+    .tech-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .tech-link-btn:hover { border-color: var(--accent-red); }
+    .tech-link-btn.is-wa { border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .demo-accounts-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .demo-acc-btn {
+      padding: 6px 8px;
+      font-size: 0.72rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+    .demo-acc-btn:hover { border-color: var(--accent-red); }
   </style>
 </head>
 <body>
@@ -1336,11 +1678,150 @@
           </div>
           <div class="action-row">
             <span id="bOrderCodeDisplay" class="booking-price-pill" style="border-color:#10b981;color:#6ee7b7;">ORD-000000</span>
+            <button type="button" class="btn-primary" id="bJumpToTrackerBtn">عرض تتبع الطلب ↓</button>
             <button type="button" id="bNewBookingBtn">حجز جديد</button>
           </div>
         </div>
         <div id="bOrderSummaryGrid" class="order-summary-grid"></div>
       </div>
+    </section>
+
+    <!-- 3C. Integrated Part 4: Live Order Tracker (Hidden until after scan & booking verification) -->
+    <section class="panel hidden" id="orderTrackerSection">
+      <div class="section-head">
+        <div>
+          <span class="os-badge" id="trackerKickerEl" style="margin-bottom:6px;">متابعة الأوردر المباشرة •</span>
+          <h2 class="section-title" id="trackerMainHeadingEl">تتبع طلبك</h2>
+          <p class="section-desc" id="trackerSubHeadingEl">ابحث برقم الطلب ورقم الهاتف .</p>
+        </div>
+      </div>
+
+      <form id="orderTrackerSearchForm" class="tracker-search-grid">
+        <div class="field-group">
+          <label for="trackOrderCodeInput" id="lblTrackCode">رقم الأوردر</label>
+          <input type="text" id="trackOrderCodeInput" placeholder="ORD-XXXXXX" style="font-family:var(--font-mono);text-transform:uppercase;" />
+        </div>
+        <div class="field-group">
+          <label for="trackCountryCodeSelect" id="lblTrackCountry">كود الدولة</label>
+          <select id="trackCountryCodeSelect" style="font-family:var(--font-mono);">
+            <option value="+20|EG" selected>🇪🇬 مصر (+20)</option>
+            <option value="+966|SA">🇸🇦 السعودية (+966)</option>
+            <option value="+971|AE">🇦🇪 الإمارات (+971)</option>
+            <option value="+965|KW">🇰🇼 الكويت (+965)</option>
+            <option value="+974|QA">🇶🇦 قطر (+974)</option>
+            <option value="+973|BH">🇧🇭 البحرين (+973)</option>
+            <option value="+968|OM">🇴🇲 عُمان (+968)</option>
+            <option value="+962|JO">🇯🇴 الأردن (+962)</option>
+            <option value="+1|US">🇺🇸 أمريكا (+1)</option>
+            <option value="+44|GB">🇬🇧 بريطانيا (+44)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="trackPhoneInput" id="lblTrackPhone">رقم الهاتف</label>
+          <input type="tel" id="trackPhoneInput" placeholder="01XXXXXXXXX" style="font-family:var(--font-mono);" />
+        </div>
+        <button type="submit" class="btn-primary" id="trackSearchBtn" style="height:42px;white-space:nowrap;">تتبع الأوردر</button>
+      </form>
+
+      <div class="feedback-msg hidden" id="trackerSearchFeedbackEl" role="status" style="margin-top:10px;"></div>
+
+      <div id="trackedOrderCardEl" class="tracker-card-shell hidden">
+        <div class="tracker-header-row">
+          <div>
+            <span class="booking-price-pill" id="trackedCodeBadge">—</span>
+            <h3 id="trackedClientHeading" style="margin-top:8px;font-size:1.15rem;font-weight:900;">—</h3>
+            <div id="trackedAssignedTechBadge" style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;font-family:var(--font-mono);"></div>
+          </div>
+
+          <!-- Circular 0/100 -> 100/100 Loading Indicator -->
+          <div class="tracker-loader-wrap">
+            <div style="text-align:end;">
+              <div id="trackedStageSummary" style="font-size:0.96rem;font-weight:900;color:var(--text-main);">مراحل الاوردر</div>
+              <div id="trackedStageHint" style="font-size:0.72rem;color:var(--text-muted);margin-top:2px;">اضغط على أي مرحلة لعرض الوصف</div>
+            </div>
+            <div class="tracker-loader-ring-box" id="trackedLoaderBox">
+              <div class="tracker-loader-halo"></div>
+              <svg class="tracker-loader-svg" viewBox="0 0 78 78" aria-hidden="true">
+                <circle class="tracker-loader-track" cx="39" cy="39" r="32"></circle>
+                <circle class="tracker-loader-fill" id="trackedLoaderCircle" cx="39" cy="39" r="32"></circle>
+              </svg>
+              <div class="tracker-loader-center">
+                <span class="tracker-loader-num" id="trackedLoaderNum">20</span>
+                <span class="tracker-loader-denom">/ 100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Interactive 3D Flip Stage Cards -->
+        <div class="tracker-stages-grid" id="trackerFiveStagesEl"></div>
+
+        <!-- Order Details Grid -->
+        <div class="tracker-details-grid">
+          <div class="tracker-subcard">
+            <div class="tracker-subcard-title" id="cardSchedLocTitle">الميعاد وبيانات التواصل واللوكيشن</div>
+            <div id="trackedScheduleRow">—</div>
+            <div id="trackedContactRow">—</div>
+            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--border-subtle);">
+              <span id="trackedLocationText" style="flex:1;min-width:160px;">—</span>
+              <a id="trackedGmapsLink" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--accent-red);font-weight:800;font-family:var(--font-mono);font-size:0.78rem;text-decoration:underline;white-space:nowrap;">خرائط جوجل ↗</a>
+            </div>
+          </div>
+
+          <div class="tracker-subcard">
+            <div class="tracker-subcard-title" id="cardSrvNotifyTitle">الجهاز والخدمات وإشعار يوم الخدمة</div>
+            <div id="trackedDeviceRow">—</div>
+            <div id="trackedServicesRow">—</div>
+            <div id="trackedTotalRow" style="font-family:var(--font-mono);font-size:0.95rem;font-weight:900;color:#6ee7b7;">—</div>
+            <div id="trackedTechNotesRow" style="font-size:0.78rem;color:var(--text-muted);padding-top:4px;border-top:1px dashed var(--border-subtle);"></div>
+            <div id="serviceDayNoticeStatus" class="tracker-notice-pill">—</div>
+          </div>
+        </div>
+
+        <!-- 22-Point Inspection Checklist -->
+        <div class="tracker-subcard" style="gap:12px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border-subtle);">
+            <div>
+              <h4 id="checklist22Heading" style="font-size:0.95rem;font-weight:900;">قائمة الفحص التفصيلية (22 نقطة)</h4>
+              <p id="checklist22Sub" style="font-size:0.75rem;color:var(--text-muted);">نسبة إتمام الفحص عبر الهاردوير والحرارة والتخزين والطاقة والنظام.</p>
+            </div>
+            <span id="checklist22Counter" class="booking-price-pill" style="border-color:#10b981;color:#6ee7b7;">0 / 22</span>
+          </div>
+          <div class="checklist-22-grid" id="checklist22GridEl"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D. Integrated Part 8: Technician Portal (Visible ONLY when a technician is signed in) -->
+    <section class="panel hidden" id="technicianPortalSection">
+      <div class="section-head">
+        <div>
+          <span class="os-badge" id="techPortalKicker" style="margin-bottom:6px;">بوابة الفني • عزل صلاحيات صارم</span>
+          <h2 class="section-title" id="techPortalHeading">أوردراتك المسندة وتحديث المراحل الخمس</h2>
+          <p class="section-desc" id="techPortalSub">تظهر هنا فقط الأوردرات المسندة إليك من الإدارة. أي تحديث تحفظه ينعكس فوراً لدى العميل في بطاقات مراحل الأوردر ونسبة الإنجاز.</p>
+        </div>
+        <div class="action-row">
+          <span class="booking-price-pill" id="techPortalUserBadge" style="border-color:#10b981;color:#6ee7b7;">—</span>
+          <button type="button" id="techPortalSignOutBtn">تسجيل خروج</button>
+        </div>
+      </div>
+
+      <div class="tech-kpi-grid">
+        <div class="tech-kpi-card">
+          <span class="tech-kpi-lbl" id="techKpiCountLbl">الأوردرات المسندة إليك</span>
+          <span class="tech-kpi-val" id="techKpiCountVal">0</span>
+        </div>
+        <div class="tech-kpi-card">
+          <span class="tech-kpi-lbl" id="techKpiDueLbl">المبالغ المطلوبة (غير المحصلة)</span>
+          <span class="tech-kpi-val" id="techKpiDueVal" style="color:#fbbf24;">0 EGP</span>
+        </div>
+        <div class="tech-kpi-card">
+          <span class="tech-kpi-lbl" id="techKpiDoneLbl">الأوردرات المكتملة</span>
+          <span class="tech-kpi-val" id="techKpiDoneVal" style="color:#34d399;">0</span>
+        </div>
+      </div>
+
+      <div id="techOrdersListEl" style="display:flex;flex-direction:column;gap:14px;margin-top:16px;"></div>
     </section>
 
     <!-- 4. Track Order & Manual JSON Import -->
@@ -1378,11 +1859,12 @@
     <!-- 5. Footer with Admin Gear -->
     <footer class="site-footer">
       <span id="footerNoteEl">جميع البيانات المعروضة تستند إلى القراءات الحقيقية المتاحة ومخرجات ملف Runandfix.</span>
-      <button type="button" class="gear-btn" id="openAdminLoginBtn" aria-label="إعدادات الإدارة">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+      <button type="button" class="admin-login-footer-btn" id="openAdminLoginBtn" aria-label="تسجيل دخول">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
         </svg>
+        <span id="adminLoginBtnText">تسجيل دخول</span>
       </button>
     </footer>
   </div>
@@ -1435,7 +1917,7 @@
   <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
     <div class="modal-card" style="max-width:420px;">
       <div class="section-head" style="margin-bottom:0;">
-        <h2 class="section-title" id="loginModalTitle">تسجيل دخول الإدارة</h2>
+        <h2 class="section-title" id="loginModalTitle">تسجيل الدخول (الإدارة / الفنيين)</h2>
         <button type="button" id="closeLoginModalBtn">إغلاق</button>
       </div>
       <form id="adminLoginForm" style="display:flex;flex-direction:column;gap:12px;">
@@ -1449,6 +1931,11 @@
         </div>
         <div class="feedback-msg hidden" id="loginErrorMsg"></div>
         <button type="submit" class="btn-primary">دخول</button>
+        <div class="demo-accounts-strip">
+          <button type="button" class="demo-acc-btn" id="quickDemoTech1">فني 1</button>
+          <button type="button" class="demo-acc-btn" id="quickDemoTech2">فني 2</button>
+          <button type="button" class="demo-acc-btn" id="quickDemoAdmin">أدمن</button>
+        </div>
       </form>
     </div>
   </div>
@@ -1466,6 +1953,7 @@
 
       <div class="admin-tabs" id="adminTabsBar">
         <button type="button" class="admin-tab-btn is-active" data-tab="orders">متابعة الطلبات</button>
+        <button type="button" class="admin-tab-btn" data-tab="tracking">تتبع الطلبات وإسناد الفنيين</button>
         <button type="button" class="admin-tab-btn" data-tab="remote">الاتصال عن بُعد (AnyDesk)</button>
         <button type="button" class="admin-tab-btn" data-tab="theme">الألوان والأبعاد والبطاقات</button>
         <button type="button" class="admin-tab-btn" data-tab="texts">النصوص والـ 3D</button>
@@ -1493,6 +1981,20 @@
           <div class="action-row">
             <button type="button" class="btn-primary" id="saveAdminServicesBtn">حفظ أسعار وخدمات الحجز</button>
           </div>
+        </div>
+      </div>
+
+      <!-- Tab 1B: Admin Order Tracking & Technician Assignment -->
+      <div class="admin-tab-pane hidden" data-pane="tracking">
+        <div class="admin-subbox">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <label style="font-weight:800;">إدارة تتبع الطلبات وإسناد الفنيين (ربط حي مع العميل والفني)</label>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">أسند الطلب لأي فني أو عدّل المرحلة (1–5) وقائمة الـ 22 نقطة، وسيتحدث فوراً لدى العميل والفني.</div>
+            </div>
+            <button type="button" id="admRefreshTrackingBtn" style="padding:6px 12px;font-size:0.8rem;">تحديث القائمة</button>
+          </div>
+          <div id="adminTrackingListEl" style="display:flex;flex-direction:column;gap:10px;"></div>
         </div>
       </div>
 
@@ -2333,6 +2835,8 @@
         bookingFontColor: "",
         bookingLabels: {},
         bookingCustomLines: { "1": [], "2": [], "3": [], "4": [] },
+        activeTrackedOrderCode: "",
+        hasVerifiedBookingOrder: false,
         importedOrder: null
       };
 
@@ -2352,7 +2856,140 @@
       ];
 
       const state = loadState();
-      let adminUnlocked = false;
+
+      const SESSION_STORAGE_KEY = "diag_platform_auth_session_v1";
+
+      const TECHNICIAN_ACCOUNTS = [
+        { email: "tech1@omarpcfix.local", password: "Tech1#2026", role: "technician", code: "TECH-01", nameAr: "عمر منصور (TECH-01)", nameEn: "Omar Mansour (TECH-01)" },
+        { email: "tech2@omarpcfix.local", password: "Tech2#2026", role: "technician", code: "TECH-02", nameAr: "محمود نبيل (TECH-02)", nameEn: "Mahmoud Nabil (TECH-02)" }
+      ];
+      const ADMIN_DEMO_EMAIL = "admin@omarpcfix.local";
+      const ADMIN_DEMO_PASS = "Admin#2026";
+
+      const FIVE_STAGES = [
+        {
+          key: "assigned", pct: 20, ar: "١. تم التعيين", en: "1. Assigned",
+          shortAr: "تم تعيين فني مختص لطلبك.", shortEn: "Technician assigned to your booking.",
+          detailAr: "تم استلام طلبك وتوثيقه بنجاح وإسناده إلى فني مختص متاح في منطقتك مع مراجعة نوع الجهاز والخدمات المطلوبة والأدوات اللازمة للزيارة.",
+          detailEn: "Your order has been verified and assigned to a specialized technician covering your area with the required tools and parts prepared."
+        },
+        {
+          key: "transit", pct: 40, ar: "٢. في الطريق", en: "2. In Transit",
+          shortAr: "الفني في الطريق إلى موقعك المؤكد.", shortEn: "On the way to your verified location.",
+          detailAr: "انطلق الفني بالفعل نحو عنوانك الموثق عبر خرائط جوجل، وسيتواصل معك هاتفياً أو عبر واتساب قبل الوصول لتأكيد جاهزية الاستقبال.",
+          detailEn: "The assigned technician is en route to your verified Google Maps location and will call or WhatsApp before arrival."
+        },
+        {
+          key: "diagnosing", pct: 60, ar: "٣. قيد الفحص", en: "3. Diagnosing",
+          shortAr: "جاري فحص الهاردوير وقائمة الـ 22 نقطة.", shortEn: "Running hardware & 22-point checks.",
+          detailAr: "بدأ الفني الفحص الميداني الشامل للجهاز ومراجعة درجات الحرارة والطاقة والذاكرة والتخزين والتعريفات حسب قائمة الـ 22 نقطة قبل تنفيذ الصيانة.",
+          detailEn: "On-site hardware diagnostics are underway covering thermals, power rails, RAM, storage health, and all 22 checklist points."
+        },
+        {
+          key: "repairing", pct: 80, ar: "٤. قيد الصيانة", en: "4. Repairing",
+          shortAr: "جاري تنفيذ الصيانة أو التنظيف أو الضبط.", shortEn: "Performing cleaning, tuning, or repair.",
+          detailAr: "يتم الآن تنفيذ الصيانة الفعلية المتفق عليها (تنظيف عميق، تجديد المعجون الحراري، تحديث BIOS، أو تحسين النظام والتعريفات) بدقة وأمان.",
+          detailEn: "Performing the agreed on-site service such as deep cleaning, thermal paste renewal, BIOS/UEFI tuning, or OS & driver optimization."
+        },
+        {
+          key: "completed", pct: 100, ar: "٥. مكتمل", en: "5. Completed",
+          shortAr: "اكتملت الخدمة وتم التحقق النهائي.", shortEn: "Service completed and verified.",
+          detailAr: "تم الانتهاء من الخدمة واجتياز اختبار الاستقرار والتحقق النهائي من جميع البنود مع تسليم الجهاز جاهزاً للعمل وتحديث الملاحظات الفنية.",
+          detailEn: "All work is finished, stability tests passed, and final sign-off is complete with technician notes recorded on your order."
+        }
+      ];
+
+      const TWENTY_TWO_CHECKS = [
+        { ar: "٠١. استقرار خطوط الطاقة ومزود الطاقة", en: "01. Power Rail & PSU Stability" },
+        { ar: "٠٢. الهامش الحراري لأنوية المعالج", en: "02. CPU Core Thermal Headroom" },
+        { ar: "٠٣. حرارة كارت الشاشة والنقاط الساخنة", en: "03. GPU Core & Hotspot Temps" },
+        { ar: "٠٤. فحص الأتربة والمشتت وتدفق الهواء", en: "04. Heatsink Dust & Airflow Check" },
+        { ar: "٠٥. سرعة المراوح وفحص صوت الرولمان", en: "05. Cooling Fan RPM & Bearing Noise" },
+        { ar: "٠٦. كفاءة التوصيل الحراري للمعجون", en: "06. Thermal Compound Conductivity" },
+        { ar: "٠٧. سعة الذاكرة ونمط القنوات", en: "07. RAM Capacity & Channel Mode" },
+        { ar: "٠٨. استقرار الذاكرة وملف التوقيت", en: "08. Memory Stability & Timing Profile" },
+        { ar: "٠٩. صحة وحدة التخزين وفحص SMART", en: "09. NVMe / SSD Health & SMART" },
+        { ar: "١٠. المساحة المتاحة وسرعة القراءة والكتابة", en: "10. Storage Free Space & Read/Write" },
+        { ar: "١١. فحص دوائر VRM والمكثفات باللوحة", en: "11. Motherboard VRM & Capacitor Check" },
+        { ar: "١٢. إصدار BIOS / UEFI وإعدادات الأمان", en: "12. BIOS / UEFI Version & Security" },
+        { ar: "١٣. حالة Secure Boot و TPM 2.0", en: "13. Secure Boot & TPM 2.0 Status" },
+        { ar: "١٤. سلامة تعريف كارت الشاشة", en: "14. Graphics Driver Integrity" },
+        { ar: "١٥. تعريفات الشرائح ومنافذ الاتصال", en: "15. Chipset & Bus Controller Drivers" },
+        { ar: "١٦. خرج الشاشة ومعدل التحديث", en: "16. Display Output & Refresh Rate" },
+        { ar: "١٧. معدل الإطارات وزمن استجابة الإطار", en: "17. Frame Rate & Frame-Time Pacing" },
+        { ar: "١٨. منافذ USB والصوت والشبكة", en: "18. USB, Audio & Network Interfaces" },
+        { ar: "١٩. حالة البطارية والشاحن (للابتوب)", en: "19. Battery / Charger Health (Laptop)" },
+        { ar: "٢٠. برامج بدء التشغيل وحمل الخلفية", en: "20. OS Startup & Background Load" },
+        { ar: "٢١. اجتياز اختبار الإجهاد لمدة 90 ثانية", en: "21. 90-Second Stress Stability Pass" },
+        { ar: "٢٢. الاعتماد النهائي بعد إتمام الخدمة", en: "22. Final Post-Service Sign-Off" }
+      ];
+
+      let currentAuthSession = null;
+      try {
+        const sRaw = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (sRaw) currentAuthSession = JSON.parse(sRaw);
+      } catch {}
+
+      function persistAuthSession(sess) {
+        currentAuthSession = sess;
+        adminUnlocked = Boolean(sess && sess.role === "admin");
+        try {
+          if (sess) localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(sess));
+          else localStorage.removeItem(SESSION_STORAGE_KEY);
+        } catch {}
+      }
+
+      function getTechByEmail(email) {
+        return TECHNICIAN_ACCOUNTS.find((t) => t.email.toLowerCase() === String(email || "").toLowerCase()) || null;
+      }
+
+      function normalizeOrderRecord(raw) {
+        if (!raw || typeof raw !== "object") return null;
+        const rawPhone = String(raw.phoneDigits || raw.phone || "");
+        const countryMatch = String(raw.countryCode || raw.phone || "").match(/\+\d{1,4}/);
+        const countryCode = countryMatch ? countryMatch[0] : "+20";
+        const phoneDigits = String(raw.phoneDigits || rawPhone.replace(countryCode, "")).replace(/\D/g, "");
+        const stageIdx = Math.max(0, Math.min(4, Number.isFinite(Number(raw.stageIndex)) ? Number(raw.stageIndex) : 0));
+        const checkedCnt = Math.max(0, Math.min(22, Number.isFinite(Number(raw.checkedCount)) ? Number(raw.checkedCount) : 0));
+        let mapsUrl = String(raw.mapsUrl || "").trim();
+        if (!mapsUrl && raw.lat && raw.lng) mapsUrl = `https://www.google.com/maps?q=${raw.lat},${raw.lng}`;
+        const assignedEmail = String(raw.assignedTechEmail || TECHNICIAN_ACCOUNTS[0].email).trim();
+        const techObj = getTechByEmail(assignedEmail) || TECHNICIAN_ACCOUNTS[0];
+        return {
+          ...raw,
+          orderCode: String(raw.orderCode || "ORD-000000").trim(),
+          customerName: String(raw.customerName || raw.clientName || raw.os || "Client Order").trim(),
+          countryCode,
+          phoneDigits,
+          phone: raw.phone || `${countryCode} ${phoneDigits}`.trim(),
+          email: String(raw.email || "—").trim(),
+          location: String(raw.location || raw.locationText || raw.detailedAddress || "—").trim(),
+          mapsUrl: mapsUrl || "https://maps.google.com/?q=30.0385,31.2122",
+          deviceType: String(raw.deviceType || raw.os || "PC / Laptop").trim(),
+          totalEGP: Number(raw.totalEGP ?? raw.totalEgp ?? 0) || 0,
+          schedule: String(raw.schedule || [raw.dayLabelAr || raw.dayLabelEn, raw.dateVal, raw.timeSlot].filter(Boolean).join(" • ") || raw.timestamp || "—"),
+          stageIndex: stageIdx,
+          checkedCount: checkedCnt,
+          serviceDayReminderSent: Boolean(raw.serviceDayReminderSent),
+          assignedTechEmail: techObj.email,
+          assignedTechNameAr: raw.assignedTechNameAr || techObj.nameAr,
+          assignedTechNameEn: raw.assignedTechNameEn || techObj.nameEn,
+          techNotes: String(raw.techNotes || "").trim(),
+          paymentCollected: Boolean(raw.paymentCollected),
+          lastUpdatedBy: String(raw.lastUpdatedBy || "").trim(),
+          lastUpdatedAt: String(raw.lastUpdatedAt || "").trim(),
+          status: raw.status || FIVE_STAGES[stageIdx].ar
+        };
+      }
+
+      // Clean out any legacy demo order ORD-482910
+      state.ordersLog = (Array.isArray(state.ordersLog) ? state.ordersLog : [])
+        .filter((o) => o && o.orderCode !== "ORD-482910")
+        .map(normalizeOrderRecord)
+        .filter(Boolean);
+      if (state.activeTrackedOrderCode === "ORD-482910") state.activeTrackedOrderCode = "";
+      if (!state.ordersLog.length) state.hasVerifiedBookingOrder = false;
+      let adminUnlocked = Boolean(currentAuthSession?.role === "admin");
       let lampIntervalId = null;
       let telemetryIntervalId = null;
       let draftOsList = [];
@@ -4108,6 +4745,15 @@
         dom.applyJsonBtn.textContent = t.applyBtn;
         dom.clearJsonBtn.textContent = t.clearBtn;
         dom.footerNoteEl.textContent = t.footerNote;
+        const _loginTxtEl = document.getElementById("adminLoginBtnText");
+        if (_loginTxtEl) {
+          if (currentAuthSession?.role === "admin") _loginTxtEl.textContent = isAr ? "لوحة التحكم" : "Admin Panel";
+          else if (currentAuthSession?.role === "technician") _loginTxtEl.textContent = isAr ? "بوابة الفني" : "Tech Portal";
+          else _loginTxtEl.textContent = isAr ? "تسجيل دخول" : "Login";
+        }
+        if (dom.openAdminLoginBtn) dom.openAdminLoginBtn.setAttribute("aria-label", _loginTxtEl ? _loginTxtEl.textContent : "Login");
+        if (typeof renderOrderTrackerUI === "function") renderOrderTrackerUI();
+        if (typeof renderTechnicianPortal === "function") renderTechnicianPortal();
 
         const textElMap = {
           siteTitle: dom.siteTitleEl,
@@ -4148,6 +4794,11 @@
         const _deviceLinked = Boolean(state.powerEngaged && state.liveStarted && state.importedOrder);
         const _bookingSec = document.getElementById("bookingWizardSection");
         if (_bookingSec) _bookingSec.classList.toggle("hidden", !_deviceLinked);
+        const _trackerSec = document.getElementById("orderTrackerSection");
+        const _showTracker = Boolean(state.hasVerifiedBookingOrder && state.ordersLog.length > 0 && _deviceLinked);
+        if (_trackerSec) _trackerSec.classList.toggle("hidden", !_showTracker);
+        const _techSec = document.getElementById("technicianPortalSection");
+        if (_techSec) _techSec.classList.toggle("hidden", currentAuthSession?.role !== "technician");
         if (dom.pasteClipboardBtn) dom.pasteClipboardBtn.classList.toggle("hidden", _deviceLinked);
         const _qHint = document.getElementById("quickStepsHintEl");
         if (_qHint) _qHint.classList.toggle("hidden", _deviceLinked);
@@ -4218,6 +4869,7 @@
         draftCardColors = { ...DEFAULT_CARD_COLORS, ...(state.cardColors || {}) };
 
         renderAdminOrdersList();
+        if (typeof renderAdminTrackingList === 'function') renderAdminTrackingList();
         renderAdminCardColorsEditor();
         renderAdminTextsEditor();
         renderAdminNoticesEditor();
@@ -4295,7 +4947,17 @@
               renderAdminOrdersList();
             });
 
-            acts.append(loadBtn, delBtn);
+            const trackJumpBtn = document.createElement("button");
+            trackJumpBtn.type = "button";
+            trackJumpBtn.textContent = "تتبع وإسناد";
+            trackJumpBtn.style.cssText = "padding:6px 10px;font-size:0.78rem;";
+            trackJumpBtn.addEventListener("click", () => {
+              state.activeTrackedOrderCode = ord.orderCode;
+              persistState();
+              if (typeof renderAdminTrackingList === "function") renderAdminTrackingList();
+              switchAdminTab("tracking");
+            });
+            acts.append(trackJumpBtn, loadBtn, delBtn);
             row.append(info, acts);
             frag.appendChild(row);
 
@@ -4747,9 +5409,12 @@
       });
 
       dom.openAdminLoginBtn.addEventListener("click", () => {
-        if (adminUnlocked) {
+        if (currentAuthSession?.role === "admin") {
           populateAdminForm();
           dom.adminPanelModal.classList.add("is-open");
+        } else if (currentAuthSession?.role === "technician") {
+          const sec = document.getElementById("technicianPortalSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
         } else {
           dom.adminUserInput.value = "";
           dom.adminPassInput.value = "";
@@ -4761,8 +5426,9 @@
       dom.closeLoginModalBtn.addEventListener("click", () => dom.adminLoginModal.classList.remove("is-open"));
       dom.closeAdminPanelBtn.addEventListener("click", () => dom.adminPanelModal.classList.remove("is-open"));
       dom.lockAdminBtn.addEventListener("click", () => {
-        adminUnlocked = false;
+        persistAuthSession(null);
         dom.adminPanelModal.classList.remove("is-open");
+        applyThemeAndLanguage();
       });
 
       [dom.adminLoginModal, dom.adminPanelModal].forEach((modal) => {
@@ -4774,22 +5440,54 @@
           dom.adminLoginModal.classList.remove("is-open");
           dom.adminPanelModal.classList.remove("is-open");
           dom.termsModal.classList.remove("is-open");
+          const _drvM = document.getElementById("driversModal");
+          if (_drvM) _drvM.classList.add("hidden");
         }
       });
 
       dom.adminLoginForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const uOk = dom.adminUserInput.value.trim() === ADMIN_USER;
-        const hash = await sha256Hex(dom.adminPassInput.value);
-        const pOk = Boolean(hash && hash === ADMIN_PASS_SHA256);
-        if (uOk && pOk) {
-          adminUnlocked = true;
+        const userVal = dom.adminUserInput.value.trim();
+        const passVal = dom.adminPassInput.value;
+        const userLow = userVal.toLowerCase();
+
+        // 1. Technician Accounts (Part 8 strict role isolation)
+        const tech = TECHNICIAN_ACCOUNTS.find((t) => t.email.toLowerCase() === userLow && t.password === passVal);
+        if (tech) {
+          persistAuthSession({ role: "technician", email: tech.email, code: tech.code, nameAr: tech.nameAr, nameEn: tech.nameEn });
           dom.adminLoginModal.classList.remove("is-open");
+          applyThemeAndLanguage();
+          const sec = document.getElementById("technicianPortalSection");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
+        // 2. Admin Accounts (original SHA-256 admin OR Part 8 admin@omarpcfix.local)
+        const hash = await sha256Hex(passVal);
+        const isOrigAdmin = (userVal === ADMIN_USER && Boolean(hash && hash === ADMIN_PASS_SHA256));
+        const isEmailAdmin = (userLow === ADMIN_DEMO_EMAIL && passVal === ADMIN_DEMO_PASS);
+        if (isOrigAdmin || isEmailAdmin) {
+          persistAuthSession({ role: "admin", email: userVal, nameAr: "مدير النظام (Admin)", nameEn: "System Admin" });
+          dom.adminLoginModal.classList.remove("is-open");
+          applyThemeAndLanguage();
           populateAdminForm();
           dom.adminPanelModal.classList.add("is-open");
         } else {
           showFeedback(dom.loginErrorMsg, state.lang === "ar" ? "بيانات الدخول غير صحيحة." : "Invalid credentials.", false);
         }
+      });
+
+      document.getElementById("quickDemoTech1")?.addEventListener("click", () => {
+        dom.adminUserInput.value = "tech1@omarpcfix.local";
+        dom.adminPassInput.value = "Tech1#2026";
+      });
+      document.getElementById("quickDemoTech2")?.addEventListener("click", () => {
+        dom.adminUserInput.value = "tech2@omarpcfix.local";
+        dom.adminPassInput.value = "Tech2#2026";
+      });
+      document.getElementById("quickDemoAdmin")?.addEventListener("click", () => {
+        dom.adminUserInput.value = ADMIN_DEMO_EMAIL;
+        dom.adminPassInput.value = ADMIN_DEMO_PASS;
       });
 
       dom.adminTabsBar.addEventListener("click", (e) => {
@@ -4799,8 +5497,13 @@
 
       dom.clearOrdersBtn.addEventListener("click", () => {
         state.ordersLog = [];
+        state.activeTrackedOrderCode = "";
+        state.hasVerifiedBookingOrder = false;
         persistState();
         renderAdminOrdersList();
+        if (typeof renderAdminTrackingList === "function") renderAdminTrackingList();
+        if (typeof renderTechnicianPortal === "function") renderTechnicianPortal();
+        applyThemeAndLanguage();
       });
 
       dom.addCustomNoticeBtn.addEventListener("click", () => {
@@ -5827,27 +6530,53 @@
           return;
         }
         const orderCode = `ORD-${Date.now().toString().slice(-6)}`;
-        const orderRecord = {
+        const selectedSrvList = state.bookingServices
+          .filter((s) => bookingState.selectedServices.includes(s.id))
+          .map((s) => ({ ar: s.titleAr, en: s.titleEn, price: Number(s.price || 0) }));
+        const defaultTech = TECHNICIAN_ACCOUNTS[0];
+        const orderRecord = normalizeOrderRecord({
           orderCode,
           customerName: v.s1.nameVal,
+          countryCode: v.s1.dial,
+          phoneDigits: v.s1.phoneClean,
           phone: `${v.s1.dial} ${v.s1.phoneClean}`,
           countryIso: v.s1.iso,
           email: v.s1.emailVal,
           location: v.s2.fullAddr,
           detailedAddress: v.s2.detailVal,
+          lat: bookingState.gps?.lat || null,
+          lng: bookingState.gps?.lng || null,
           mapsUrl: bEls.mapsLink.href,
           deviceType: bookingState.deviceType,
           services: v.srvNames,
+          servicesList: selectedSrvList,
           totalEGP: v.total,
           schedule: `${bookingState.selectedDayLabel || bookingState.selectedDateIso} (${bookingState.selectedTime})`,
-          status: isAr ? "تم التأكيد" : "Confirmed",
-          timestamp: new Date().toISOString(),
+          stageIndex: 0,
+          checkedCount: 0,
+          serviceDayReminderSent: false,
+          assignedTechEmail: defaultTech.email,
+          assignedTechNameAr: defaultTech.nameAr,
+          assignedTechNameEn: defaultTech.nameEn,
+          techNotes: "",
+          paymentCollected: false,
+          status: isAr ? FIVE_STAGES[0].ar : FIVE_STAGES[0].en,
+          timestamp: new Date().toLocaleString(isAr ? "ar-EG" : "en-GB"),
           os: state.importedOrder?.os || bookingState.deviceType,
           cpu: state.importedOrder?.cpu || bookingState.deviceType
-        };
+        });
         bookingState.activeOrder = orderRecord;
         state.ordersLog.unshift(orderRecord);
+        state.activeTrackedOrderCode = orderCode;
+        state.hasVerifiedBookingOrder = true;
         persistState();
+        const trackCodeInp = document.getElementById("trackOrderCodeInput");
+        const trackPhoneInp = document.getElementById("trackPhoneInput");
+        if (trackCodeInp) trackCodeInp.value = orderCode;
+        if (trackPhoneInp) trackPhoneInp.value = v.s1.phoneClean;
+        applyThemeAndLanguage();
+        if (typeof renderAdminTrackingList === "function") renderAdminTrackingList();
+        if (typeof renderTechnicianPortal === "function") renderTechnicianPortal();
         dom.orderCodeInput.value = orderCode;
         bEls.activePanel.classList.add("hidden");
         bEls.orderCard.classList.remove("hidden");
@@ -6008,6 +6737,523 @@
       renderAdminBookingServicesEditor();
       renderAdminBookingControlPanel();
       renderBookingLanguage();
+
+      // === Integrated Part 4 (3D Flip Stages + 100/100 Loader) & Part 8 (Technician Portal Live Sync) ===
+      const LOADER_CIRCUMFERENCE = 201.06;
+
+      function getActiveTrackedOrder() {
+        if (!state.ordersLog.length) return null;
+        const found = state.ordersLog.find((o) => o.orderCode === state.activeTrackedOrderCode);
+        return normalizeOrderRecord(found || state.ordersLog[0]);
+      }
+
+      function renderOrderTrackerUI() {
+        const isAr = state.lang === "ar";
+        const setTxt = (id, ar, en) => { const el = document.getElementById(id); if (el) el.textContent = isAr ? ar : en; };
+        setTxt("trackerKickerEl", "متابعة الأوردر المباشرة •", "LIVE ORDER TRACKING •");
+        setTxt("trackerMainHeadingEl", "تتبع طلبك", "Track Your Order");
+        setTxt("trackerSubHeadingEl", "ابحث برقم الطلب ورقم الهاتف .", "Search by booking code and phone number.");
+        setTxt("lblTrackCode", "رقم الأوردر", "Booking Code");
+        setTxt("lblTrackCountry", "كود الدولة", "Country Code");
+        setTxt("lblTrackPhone", "رقم الهاتف", "Phone Number");
+        setTxt("trackSearchBtn", "تتبع الأوردر", "Track Order");
+        setTxt("trackedStageSummary", "مراحل الاوردر", "Order Stages");
+        setTxt("trackedStageHint", "اضغط على أي مرحلة لعرض الوصف", "Tap any stage card for details");
+        setTxt("cardSchedLocTitle", "الميعاد وبيانات التواصل واللوكيشن", "SCHEDULE, CONTACT & LOCATION");
+        setTxt("cardSrvNotifyTitle", "الجهاز والخدمات وإشعار يوم الخدمة", "DEVICE, SERVICES & SERVICE-DAY NOTICE");
+        setTxt("checklist22Heading", "قائمة الفحص التفصيلية (22 نقطة)", "22-Point Inspection Checklist");
+        setTxt("checklist22Sub",
+          "نسبة إتمام الفحص عبر الهاردوير والحرارة والتخزين والطاقة والنظام.",
+          "Live verification progress across hardware, thermals, storage, power, and system checks."
+        );
+        const jumpBtn = document.getElementById("bJumpToTrackerBtn");
+        if (jumpBtn) jumpBtn.textContent = isAr ? "عرض تتبع الطلب ↓" : "View Order Tracker ↓";
+
+        const cardEl = document.getElementById("trackedOrderCardEl");
+        const order = getActiveTrackedOrder();
+        if (!cardEl || !order) {
+          if (cardEl) cardEl.classList.add("hidden");
+          return;
+        }
+        cardEl.classList.remove("hidden");
+
+        const st = FIVE_STAGES[order.stageIndex] || FIVE_STAGES[0];
+        const techName = isAr ? order.assignedTechNameAr : order.assignedTechNameEn;
+        const badgeEl = document.getElementById("trackedCodeBadge");
+        const clientEl = document.getElementById("trackedClientHeading");
+        const techBadgeEl = document.getElementById("trackedAssignedTechBadge");
+        if (badgeEl) badgeEl.textContent = order.orderCode;
+        if (clientEl) clientEl.textContent = order.customerName;
+        if (techBadgeEl) {
+          techBadgeEl.textContent = isAr
+            ? `الفني المسؤول: ${techName}${order.lastUpdatedAt ? " • آخر تحديث: " + order.lastUpdatedAt : ""}`
+            : `Assigned Tech: ${techName}${order.lastUpdatedAt ? " • Updated: " + order.lastUpdatedAt : ""}`;
+        }
+
+        // Circular 0/100 -> 100/100 Loading Indicator
+        const loaderBox = document.getElementById("trackedLoaderBox");
+        const loaderCircle = document.getElementById("trackedLoaderCircle");
+        const loaderNum = document.getElementById("trackedLoaderNum");
+        const pct = Math.max(0, Math.min(100, Number(st.pct || 20)));
+        if (loaderNum) loaderNum.textContent = String(pct);
+        if (loaderCircle) {
+          loaderCircle.style.strokeDashoffset = String((LOADER_CIRCUMFERENCE - (pct / 100) * LOADER_CIRCUMFERENCE).toFixed(2));
+        }
+        if (loaderBox) loaderBox.classList.toggle("is-complete", pct >= 100);
+
+        // 5 Interactive 3D Flip Stage Cards
+        const stagesEl = document.getElementById("trackerFiveStagesEl");
+        if (stagesEl) {
+          const frag = document.createDocumentFragment();
+          FIVE_STAGES.forEach((item, idx) => {
+            const isCurrent = idx === order.stageIndex;
+            const isDone = idx < order.stageIndex;
+            const card = document.createElement("div");
+            card.className = "stage-flip-card" + (isCurrent ? " is-current" : (isDone ? " is-done" : ""));
+            card.setAttribute("role", "button");
+            card.setAttribute("tabindex", "0");
+
+            const stateLbl = isCurrent
+              ? (isAr ? "جاري الآن" : "Active")
+              : (isDone ? (isAr ? "✓ مكتمل" : "✓ Done") : (isAr ? "قادم" : "Pending"));
+
+            card.innerHTML = `
+              <div class="stage-flip-inner">
+                <div class="stage-face stage-front">
+                  <div>
+                    <div class="stage-title-txt">${escapeHtml(isAr ? item.ar : item.en)}</div>
+                    <div class="stage-short-txt" style="margin-top:4px;">${escapeHtml(isAr ? item.shortAr : item.shortEn)}</div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                    <span class="stage-tech-pill">${escapeHtml(stateLbl)}</span>
+                    <span class="stage-flip-hint">${isAr ? "اقلب للوصف ↻" : "Flip ↻"}</span>
+                  </div>
+                </div>
+                <div class="stage-face stage-back">
+                  <div class="stage-title-txt" style="color:var(--accent-red);">${escapeHtml(isAr ? item.ar : item.en)}</div>
+                  <div class="stage-short-txt" style="font-size:0.71rem;">${escapeHtml(isAr ? item.detailAr : item.detailEn)}</div>
+                  <div class="stage-flip-hint" style="color:#6ee7b7;">${escapeHtml(techName)}</div>
+                </div>
+              </div>
+            `;
+            const toggleFlip = () => card.classList.toggle("is-flipped");
+            card.addEventListener("click", toggleFlip);
+            card.addEventListener("keydown", (e) => {
+              if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlip(); }
+            });
+            frag.appendChild(card);
+          });
+          stagesEl.replaceChildren(frag);
+        }
+
+        const schedRow = document.getElementById("trackedScheduleRow");
+        const contactRow = document.getElementById("trackedContactRow");
+        const locText = document.getElementById("trackedLocationText");
+        const gmapsLink = document.getElementById("trackedGmapsLink");
+        if (schedRow) schedRow.innerHTML = `<strong>${isAr ? "ميعاد الخدمة:" : "Scheduled Slot:"}</strong> <span style="font-family:var(--font-mono);">${escapeHtml(order.schedule)}</span>`;
+        if (contactRow) contactRow.innerHTML = `<strong>${isAr ? "الهاتف والبريد:" : "Phone & Email:"}</strong> <span style="font-family:var(--font-mono);">${escapeHtml(order.countryCode)}${escapeHtml(order.phoneDigits)}</span> • ${escapeHtml(order.email)}`;
+        if (locText) locText.innerHTML = `<strong>${isAr ? "اللوكيشن:" : "Location:"}</strong> ${escapeHtml(order.location)}`;
+        if (gmapsLink) {
+          gmapsLink.href = safeMapsUrl(order.mapsUrl);
+          gmapsLink.textContent = isAr ? "خرائط جوجل ↗" : "Google Maps ↗";
+        }
+
+        const devRow = document.getElementById("trackedDeviceRow");
+        const srvRow = document.getElementById("trackedServicesRow");
+        const totRow = document.getElementById("trackedTotalRow");
+        const notesRow = document.getElementById("trackedTechNotesRow");
+        const noticeEl = document.getElementById("serviceDayNoticeStatus");
+
+        const srvDisplay = Array.isArray(order.servicesList) && order.servicesList.length
+          ? order.servicesList.map((s) => `${isAr ? s.ar : s.en} (${s.price} EGP)`).join(" • ")
+          : (typeof order.services === "string" && order.services ? order.services : "—");
+
+        if (devRow) devRow.innerHTML = `<strong>${isAr ? "نوع الجهاز:" : "Device Type:"}</strong> ${escapeHtml(order.deviceType)}`;
+        if (srvRow) srvRow.innerHTML = `<strong>${isAr ? "الخدمات المختارة:" : "Selected Services:"}</strong> ${escapeHtml(srvDisplay)}`;
+        if (totRow) totRow.textContent = isAr ? `إجمالي المستحق: ${order.totalEGP} EGP` : `Total Amount: ${order.totalEGP} EGP`;
+        if (notesRow) {
+          notesRow.innerHTML = order.techNotes
+            ? `<strong>${isAr ? "ملاحظات الفني:" : "Technician Notes:"}</strong> ${escapeHtml(order.techNotes)}`
+            : `<span>${isAr ? "ملاحظات الفني: بانتظار تحديث الفني الميداني." : "Technician Notes: Awaiting live update."}</span>`;
+        }
+        if (noticeEl) {
+          noticeEl.classList.toggle("is-sent", order.serviceDayReminderSent);
+          noticeEl.textContent = isAr
+            ? (order.serviceDayReminderSent ? "✓ إشعار يوم الخدمة: تم إرسال تأكيد الموعد عبر البريد و SMS." : "إشعار يوم الخدمة: بانتظار الإرسال من الإدارة.")
+            : (order.serviceDayReminderSent ? "✓ Service-Day Notice: Email & SMS reminder dispatched." : "Service-Day Notice: Pending dispatch by admin.");
+        }
+
+        const checkedCount = Math.min(22, Math.max(0, Number(order.checkedCount || 0)));
+        const cntEl = document.getElementById("checklist22Counter");
+        if (cntEl) cntEl.textContent = `${checkedCount} / 22 ${isAr ? "مكتمل" : "PASSED"}`;
+        const gridEl = document.getElementById("checklist22GridEl");
+        if (gridEl) {
+          gridEl.innerHTML = TWENTY_TWO_CHECKS.map((chk, idx) => {
+            const ok = idx < checkedCount;
+            return `<div class="checklist-22-item${ok ? " is-passed" : ""}"><span style="font-family:var(--font-mono);font-weight:900;">${ok ? "✓" : "○"}</span><span>${escapeHtml(isAr ? chk.ar : chk.en)}</span></div>`;
+          }).join("");
+        }
+      }
+
+      // Admin Tab: Order Tracking + Technician Assignment
+      function renderAdminTrackingList() {
+        const listEl = document.getElementById("adminTrackingListEl");
+        if (!listEl) return;
+        listEl.innerHTML = "";
+        if (!state.ordersLog.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "color:var(--text-muted);font-size:0.86rem;";
+          empty.textContent = "لا توجد طلبات مسجلة حالياً — ستظهر تلقائياً فور قيام العميل بتأكيد الحجز.";
+          listEl.appendChild(empty);
+          return;
+        }
+        state.ordersLog.forEach((rawOrd, idx) => {
+          const ord = normalizeOrderRecord(rawOrd);
+          state.ordersLog[idx] = ord;
+          const card = document.createElement("div");
+          card.className = "admin-track-card";
+
+          const header = document.createElement("div");
+          header.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;";
+          header.innerHTML = `
+            <div>
+              <strong style="font-family:var(--font-mono);">${escapeHtml(ord.orderCode)}</strong>
+              <span style="color:var(--text-muted);font-size:0.82rem;"> — ${escapeHtml(ord.customerName)} (${escapeHtml(ord.countryCode)}${escapeHtml(ord.phoneDigits)})</span>
+            </div>
+            <span class="booking-price-pill" style="border-color:#10b981;color:#6ee7b7;">${FIVE_STAGES[ord.stageIndex].pct}/100 • ${ord.checkedCount}/22</span>
+          `;
+
+          const controls = document.createElement("div");
+          controls.className = "admin-track-controls";
+
+          const techGrp = document.createElement("div");
+          techGrp.className = "field-group";
+          const techLbl = document.createElement("label");
+          techLbl.textContent = "إسناد إلى الفني";
+          const techSel = document.createElement("select");
+          TECHNICIAN_ACCOUNTS.forEach((t) => {
+            const opt = document.createElement("option");
+            opt.value = t.email;
+            opt.textContent = t.nameAr;
+            opt.selected = t.email === ord.assignedTechEmail;
+            techSel.appendChild(opt);
+          });
+          techSel.addEventListener("change", () => {
+            const chosen = getTechByEmail(techSel.value) || TECHNICIAN_ACCOUNTS[0];
+            ord.assignedTechEmail = chosen.email;
+            ord.assignedTechNameAr = chosen.nameAr;
+            ord.assignedTechNameEn = chosen.nameEn;
+            ord.lastUpdatedBy = "Admin";
+            ord.lastUpdatedAt = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+            persistState();
+            renderOrderTrackerUI();
+            renderTechnicianPortal();
+          });
+          techGrp.append(techLbl, techSel);
+
+          const stageGrp = document.createElement("div");
+          stageGrp.className = "field-group";
+          const stageLbl = document.createElement("label");
+          stageLbl.textContent = "المرحلة الحالية";
+          const stageSel = document.createElement("select");
+          FIVE_STAGES.forEach((st, sIdx) => {
+            const opt = document.createElement("option");
+            opt.value = String(sIdx);
+            opt.textContent = st.ar;
+            opt.selected = sIdx === ord.stageIndex;
+            stageSel.appendChild(opt);
+          });
+          stageSel.addEventListener("change", () => {
+            ord.stageIndex = Number(stageSel.value);
+            ord.status = FIVE_STAGES[ord.stageIndex].ar;
+            ord.lastUpdatedBy = "Admin";
+            ord.lastUpdatedAt = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+            state.activeTrackedOrderCode = ord.orderCode;
+            persistState();
+            renderOrderTrackerUI();
+            renderAdminTrackingList();
+            renderTechnicianPortal();
+          });
+          stageGrp.append(stageLbl, stageSel);
+
+          const chkGrp = document.createElement("div");
+          chkGrp.className = "field-group";
+          const chkLbl = document.createElement("label");
+          chkLbl.textContent = "الفحص (0–22)";
+          const chkInp = document.createElement("input");
+          chkInp.type = "number";
+          chkInp.min = "0";
+          chkInp.max = "22";
+          chkInp.value = String(ord.checkedCount);
+          chkInp.style.fontFamily = "var(--font-mono)";
+          chkInp.addEventListener("change", () => {
+            ord.checkedCount = Math.max(0, Math.min(22, Number(chkInp.value) || 0));
+            state.activeTrackedOrderCode = ord.orderCode;
+            persistState();
+            renderOrderTrackerUI();
+            renderAdminTrackingList();
+            renderTechnicianPortal();
+          });
+          chkGrp.append(chkLbl, chkInp);
+
+          const viewBtn = document.createElement("button");
+          viewBtn.type = "button";
+          viewBtn.textContent = "عرض بالموقع";
+          viewBtn.style.cssText = "height:40px;font-size:0.78rem;white-space:nowrap;";
+          viewBtn.addEventListener("click", () => {
+            state.activeTrackedOrderCode = ord.orderCode;
+            state.hasVerifiedBookingOrder = true;
+            persistState();
+            dom.adminPanelModal.classList.remove("is-open");
+            const sec = document.getElementById("orderTrackerSection");
+            if (sec) {
+              sec.classList.remove("hidden");
+              renderOrderTrackerUI();
+              sec.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+
+          controls.append(techGrp, stageGrp, chkGrp, viewBtn);
+
+          const noticeRow = document.createElement("div");
+          noticeRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.78rem;";
+          const nStatus = document.createElement("span");
+          nStatus.style.color = ord.serviceDayReminderSent ? "#6ee7b7" : "var(--text-muted)";
+          nStatus.textContent = ord.serviceDayReminderSent ? "✓ تم تفعيل إشعار يوم الخدمة (بريد / SMS)" : "لم يُرسل إشعار يوم الخدمة بعد";
+          const nBtn = document.createElement("button");
+          nBtn.type = "button";
+          nBtn.textContent = ord.serviceDayReminderSent ? "إعادة تأكيد الإشعار" : "تفعيل إشعار يوم الخدمة";
+          nBtn.style.cssText = "padding:5px 12px;font-size:0.74rem;";
+          nBtn.addEventListener("click", () => {
+            ord.serviceDayReminderSent = true;
+            state.activeTrackedOrderCode = ord.orderCode;
+            persistState();
+            renderOrderTrackerUI();
+            renderAdminTrackingList();
+          });
+          noticeRow.append(nStatus, nBtn);
+
+          card.append(header, controls, noticeRow);
+          listEl.appendChild(card);
+        });
+      }
+
+      // Technician Portal (Part 8 strict role isolation + live sync to client tracker)
+      function renderTechnicianPortal() {
+        const sec = document.getElementById("technicianPortalSection");
+        const listEl = document.getElementById("techOrdersListEl");
+        if (!sec || !listEl) return;
+        const isAr = state.lang === "ar";
+        if (currentAuthSession?.role !== "technician") {
+          sec.classList.add("hidden");
+          return;
+        }
+        sec.classList.remove("hidden");
+
+        const badge = document.getElementById("techPortalUserBadge");
+        if (badge) badge.textContent = isAr ? currentAuthSession.nameAr : currentAuthSession.nameEn;
+
+        const assigned = state.ordersLog
+          .map(normalizeOrderRecord)
+          .filter((o) => o && o.assignedTechEmail.toLowerCase() === currentAuthSession.email.toLowerCase());
+
+        const dueSum = assigned.filter((o) => !o.paymentCollected).reduce((s, o) => s + Number(o.totalEGP || 0), 0);
+        const doneCount = assigned.filter((o) => o.stageIndex >= 4).length;
+
+        const cEl = document.getElementById("techKpiCountVal");
+        const dEl = document.getElementById("techKpiDueVal");
+        const fEl = document.getElementById("techKpiDoneVal");
+        if (cEl) cEl.textContent = String(assigned.length);
+        if (dEl) dEl.textContent = `${dueSum} EGP`;
+        if (fEl) fEl.textContent = String(doneCount);
+
+        listEl.innerHTML = "";
+        if (!assigned.length) {
+          const empty = document.createElement("div");
+          empty.className = "tracker-subcard";
+          empty.style.textAlign = "center";
+          empty.style.color = "var(--text-muted)";
+          empty.textContent = isAr ? "لا توجد أوردرات مسندة إليك حالياً من الإدارة." : "No orders are currently assigned to you by Admin.";
+          listEl.appendChild(empty);
+          return;
+        }
+
+        assigned.forEach((ord) => {
+          const card = document.createElement("div");
+          card.className = "tech-order-card";
+          const waDigits = `${ord.countryCode.replace(/\D/g, "")}${ord.phoneDigits.replace(/^0+/, "")}`;
+
+          const head = document.createElement("div");
+          head.style.cssText = "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding-bottom:8px;border-bottom:1px solid var(--border-subtle);";
+          head.innerHTML = `
+            <div>
+              <span class="booking-price-pill">${escapeHtml(ord.orderCode)}</span>
+              <strong style="margin-inline-start:8px;font-size:1rem;">${escapeHtml(ord.customerName)}</strong>
+            </div>
+            <span class="booking-price-pill" style="border-color:${ord.paymentCollected ? "#10b981" : "#f59e0b"};color:${ord.paymentCollected ? "#6ee7b7" : "#fcd34d"};">
+              ${escapeHtml(ord.totalEGP)} EGP • ${ord.paymentCollected ? (isAr ? "تم التحصيل" : "Collected") : (isAr ? "مطلوب تحصيله" : "Due")}
+            </span>
+          `;
+
+          const info = document.createElement("div");
+          info.className = "tracker-details-grid";
+          info.innerHTML = `
+            <div class="tracker-subcard">
+              <div><strong>${isAr ? "الهاتف:" : "Phone:"}</strong> <span style="font-family:var(--font-mono);">${escapeHtml(ord.countryCode)}${escapeHtml(ord.phoneDigits)}</span></div>
+              <div><strong>${isAr ? "اللوكيشن:" : "Location:"}</strong> ${escapeHtml(ord.location)}</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+                <a class="tech-link-btn" href="tel:${escapeHtml(ord.countryCode)}${escapeHtml(ord.phoneDigits)}">${isAr ? "اتصال مباشر" : "Call"}</a>
+                <a class="tech-link-btn is-wa" href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${isAr ? "واتساب" : "WhatsApp"}</a>
+                <a class="tech-link-btn" href="${safeMapsUrl(ord.mapsUrl)}" target="_blank" rel="noopener noreferrer">${isAr ? "خرائط جوجل ↗" : "Maps ↗"}</a>
+              </div>
+            </div>
+            <div class="tracker-subcard">
+              <div><strong>${isAr ? "الجهاز:" : "Device:"}</strong> ${escapeHtml(ord.deviceType)}</div>
+              <div><strong>${isAr ? "الخدمات:" : "Services:"}</strong> ${escapeHtml(typeof ord.services === "string" ? ord.services : "—")}</div>
+              <div><strong>${isAr ? "الموعد:" : "Schedule:"}</strong> <span style="font-family:var(--font-mono);">${escapeHtml(ord.schedule)}</span></div>
+            </div>
+          `;
+
+          const editRow = document.createElement("div");
+          editRow.className = "tracker-details-grid";
+
+          const stGrp = document.createElement("div");
+          stGrp.className = "field-group";
+          const stLbl = document.createElement("label");
+          stLbl.textContent = isAr ? "تحديث مرحلة التتبع (1 إلى 5)" : "Update Stage (1–5)";
+          const stSel = document.createElement("select");
+          FIVE_STAGES.forEach((s, idx) => {
+            const opt = document.createElement("option");
+            opt.value = String(idx);
+            opt.textContent = isAr ? s.ar : s.en;
+            opt.selected = idx === ord.stageIndex;
+            stSel.appendChild(opt);
+          });
+          stGrp.append(stLbl, stSel);
+
+          const chkGrp = document.createElement("div");
+          chkGrp.className = "field-group";
+          const chkLbl = document.createElement("label");
+          chkLbl.textContent = isAr ? "قائمة الفحص المكتملة (0–22)" : "22-Point Checklist (0–22)";
+          const chkInp = document.createElement("input");
+          chkInp.type = "number";
+          chkInp.min = "0";
+          chkInp.max = "22";
+          chkInp.value = String(ord.checkedCount);
+          chkInp.style.fontFamily = "var(--font-mono)";
+          chkGrp.append(chkLbl, chkInp);
+          editRow.append(stGrp, chkGrp);
+
+          const notesGrp = document.createElement("div");
+          notesGrp.className = "field-group";
+          const notesLbl = document.createElement("label");
+          notesLbl.textContent = isAr ? "الملاحظات الفنية الميدانية" : "Technician Notes";
+          const notesArea = document.createElement("textarea");
+          notesArea.className = "json-textarea";
+          notesArea.style.minHeight = "64px";
+          notesArea.value = ord.techNotes || "";
+          notesArea.placeholder = isAr ? "سجّل حالة الحرارة، المعجون، الـ BIOS أو الملاحظات..." : "Thermal check, BIOS status, notes...";
+          notesGrp.append(notesLbl, notesArea);
+
+          const actions = document.createElement("div");
+          actions.className = "action-row";
+          const saveBtn = document.createElement("button");
+          saveBtn.type = "button";
+          saveBtn.className = "btn-primary";
+          saveBtn.textContent = isAr ? "حفظ وتحديث العميل فورياً" : "Save & Sync Live";
+          saveBtn.addEventListener("click", () => {
+            const target = state.ordersLog.find((x) => x.orderCode === ord.orderCode);
+            if (!target) return;
+            target.stageIndex = Number(stSel.value);
+            target.checkedCount = Math.max(0, Math.min(22, Number(chkInp.value) || 0));
+            target.techNotes = notesArea.value.trim();
+            target.status = FIVE_STAGES[target.stageIndex].ar;
+            target.lastUpdatedBy = currentAuthSession.nameAr;
+            target.lastUpdatedAt = new Date().toLocaleTimeString(isAr ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+            state.activeTrackedOrderCode = target.orderCode;
+            persistState();
+            renderOrderTrackerUI();
+            renderAdminTrackingList();
+            renderTechnicianPortal();
+          });
+
+          const payBtn = document.createElement("button");
+          payBtn.type = "button";
+          payBtn.textContent = ord.paymentCollected
+            ? (isAr ? "تحديد كغير محصل" : "Mark Unpaid")
+            : (isAr ? "تأكيد التحصيل" : "Mark Collected");
+          payBtn.addEventListener("click", () => {
+            const target = state.ordersLog.find((x) => x.orderCode === ord.orderCode);
+            if (!target) return;
+            target.paymentCollected = !target.paymentCollected;
+            persistState();
+            renderTechnicianPortal();
+          });
+          actions.append(saveBtn, payBtn);
+
+          card.append(head, info, editRow, notesGrp, actions);
+          listEl.appendChild(card);
+        });
+      }
+
+      document.getElementById("techPortalSignOutBtn")?.addEventListener("click", () => {
+        persistAuthSession(null);
+        applyThemeAndLanguage();
+      });
+
+      document.getElementById("orderTrackerSearchForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const isAr = state.lang === "ar";
+        const fb = document.getElementById("trackerSearchFeedbackEl");
+        const codeIn = (document.getElementById("trackOrderCodeInput")?.value || "").trim().toUpperCase();
+        const dialIn = (document.getElementById("trackCountryCodeSelect")?.value || "+20|EG").split("|")[0];
+        const phoneIn = (document.getElementById("trackPhoneInput")?.value || "").replace(/\D/g, "");
+
+        const matched = state.ordersLog.find((raw) => {
+          const o = normalizeOrderRecord(raw);
+          const codeOk = !codeIn || o.orderCode.toUpperCase() === codeIn;
+          const phoneOk = !phoneIn || o.phoneDigits.endsWith(phoneIn) || `${o.countryCode.replace(/\D/g, "")}${o.phoneDigits}`.endsWith(`${dialIn.replace(/\D/g, "")}${phoneIn}`);
+          return codeOk && phoneOk && (Boolean(codeIn) || Boolean(phoneIn));
+        });
+
+        if (matched) {
+          state.activeTrackedOrderCode = matched.orderCode;
+          persistState();
+          renderOrderTrackerUI();
+          showFeedback(fb, isAr ? `تم العثور على الطلب ${matched.orderCode} وعرض بياناته.` : `Order ${matched.orderCode} matched and loaded.`, true);
+        } else {
+          showFeedback(fb, isAr ? "لم يتم تطابق رقم الطلب ورقم الهاتف." : "No order matched that code and phone number.", false);
+        }
+      });
+
+      document.getElementById("bJumpToTrackerBtn")?.addEventListener("click", () => {
+        const sec = document.getElementById("orderTrackerSection");
+        if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("admRefreshTrackingBtn")?.addEventListener("click", renderAdminTrackingList);
+      document.getElementById("driversModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "driversModal") e.target.classList.add("hidden");
+      });
+
+      // Real-time cross-tab sync between Technician Portal / Admin Panel / Client Order Tracker
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === STORAGE_KEY) {
+          try {
+            const fresh = JSON.parse(ev.newValue || "{}");
+            if (Array.isArray(fresh.ordersLog)) {
+              state.ordersLog = fresh.ordersLog.filter((o) => o && o.orderCode !== "ORD-482910").map(normalizeOrderRecord).filter(Boolean);
+              renderOrderTrackerUI();
+              renderAdminTrackingList();
+              renderTechnicianPortal();
+            }
+          } catch {}
+        }
+      });
+
+      renderOrderTrackerUI();
+      renderAdminTrackingList();
+      renderTechnicianPortal();
     })();
   </script>
 </body>
